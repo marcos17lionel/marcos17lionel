@@ -1,16 +1,15 @@
-## Hi there 👋
+# Marcos Lionel
 
-<!--
-**marcos17lionel/marcos17lionel** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+Sou estudante de Análise e Desenvolvimento de Sistemas e venho da comunicação visual. Hoje aplico essa experiência ao desenvolvimento de interfaces web. Busco uma oportunidade de estágio em front-end ou UI/UX.
 
-Here are some ideas to get you started:
+## Do pendrive ao Excel
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+Como fechar o ponto de uma microempresa que trabalha sem internet? No meu projeto acadêmico, explorei uma decisão de interface: quando falta a saída de uma pessoa, a tela mostra a pendência e permite conferir o horário antes de exportar a planilha.
+
+[Experimente o protótipo com dados fictícios](https://marcos-lionel-digital.broadounce8.chatgpt.site/ponto.html). Carregue a amostra, informe uma saída e exporte o CSV para Excel.
+
+## Outros trabalhos
+
+- [Portfólio web e mobile](https://marcos-lionel-digital.broadounce8.chatgpt.site) — seleção de trabalhos de interface, desenvolvimento e design.
+- [Semantic Vision Lab](https://github.com/marcos17lionel/semantic-vision-lab) — experimento em Python que compara duas imagens binárias. O repositório inclui o código, as entradas e o resultado para reproduzir a comparação.
+- [Linha Digital](https://github.com/marcos17lionel/Linha-digital) — galeria de dez estudos de arte para jogos, organizados em três séries.
