@@ -47,3 +47,19 @@ test('service worker prepara o cache e recupera página e scripts em modo offlin
   a.equal(await check(scope+'app.js','cors'),'cache:'+scope+'app.js');
   a.equal(await check('https://exemplo.test/cheguei-seguro/','navigate'),null);
 });
+test('fotos acompanham itens conformes, riscos e correções; CSV só inclui contagem',()=>{
+  const {photoList}=require('./app.js');
+  const src='data:image/jpeg;base64,/9j/2Q==';
+  const saved=makeRecord({...sample,photos:[src]},now);
+  a.deepEqual(saved.photos,[src]);
+  a.deepEqual(resolve(saved,'Feito',now).photos,[src]);
+  a.deepEqual(makeRecord({item:'epi',outcome:'ok',photos:[src]},now).photos,[src]);
+  a.deepEqual(makeRecord(sample,now).photos,[]);
+  a.throws(()=>photoList([src,src,src]));
+  a.throws(()=>photoList(['https://exemplo.test/foto.jpg']));
+  a.throws(()=>photoList(['data:image/svg+xml;base64,AAA=']));
+  a.throws(()=>photoList(['data:image/jpeg;base64,'+'A'.repeat(145000)]));
+  a.match(makeCsv([saved]),/Quantidade de fotos/)
+  a.ok(makeCsv([saved]).endsWith(';"1"'));
+  a.doesNotMatch(makeCsv([saved]),/data:image/);
+});

@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='ronda-sst-shell-v1';
+const CACHE='ronda-sst-shell-v2';
 const scope=self.registration.scope;
 const urls=['./','./index.html','./style.css','./app.js'].map(s=>new URL(s,scope).href);
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(urls)).then(()=>self.skipWaiting())));

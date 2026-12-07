@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101d23">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self' blob: data:; script-src 'self'; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Ronda SST | Inspeções de segurança</title>
 <link rel="stylesheet" href="style.css">
 <script defer src="app.js"></script>
@@ -42,9 +42,15 @@
 <input id="action" maxlength="140" placeholder="Ex.: Remover as caixas e manter a rota livre">
 <div class="pair"><div><label for="owner">Responsável (fictício)</label><input id="owner" maxlength="60" placeholder="Ex.: Equipe de manutenção"></div><div><label for="due">Prazo</label><input id="due" type="date"></div></div>
 </div>
-<div class="row"><button class="primary" type="submit">Registrar avaliação</button><button id="example" type="button">Preencher exemplo</button></div>
+<fieldset class="evidence no-print">
+<legend>Evidência fotográfica <span>(opcional)</span></legend>
+<p>Selecione o item e fotografe o local ou equipamento. Na demo, evite rostos, crachás e documentos.</p>
+<div id="draft-photos"></div>
+</fieldset>
+<div class="row"><button id="register" class="primary" type="submit">Registrar avaliação</button><button id="example" type="button">Preencher exemplo</button></div>
 </form>
 <p id="record-note" class="note" role="status"></p>
+<div class="saved-checklist"><h3>Itens já avaliados</h3><p id="saved-photo-note" class="note" tabindex="-1" role="status"></p><div id="checklist" class="stack"></div></div>
 </section>
 <section id="pendencias" class="panel" aria-labelledby="pending-title" hidden>
 <header><div class="eyebrow">PLANO DE CORREÇÃO</div><h2 id="pending-title" tabindex="-1">Pendências</h2><p>Veja o prazo e registre o que foi feito antes de concluir uma ação.</p></header>

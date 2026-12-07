@@ -8,7 +8,13 @@ Protótipo web de inspeção de **Segurança e Saúde no Trabalho**, criado para
 
 1. Em **Inspeção**, toque em **Preencher exemplo** e depois em **Registrar avaliação**. O caso fictício já traz risco, ação corretiva, equipe responsável e prazo.
 2. Em **Pendências**, confira a ação. Para concluir, escreva por exemplo “Caixas retiradas e passagem liberada”.
-3. Em **Relatório**, confira o resultado. Baixe o CSV ou use **Imprimir / salvar em PDF** para gerar um PDF pelo navegador.
+3. Em **Relatório**, confira o resultado. O PDF inclui as fotos; o CSV leva só os dados tabulares e a contagem de fotos.
+
+## Fotografar uma evidência
+
+- Na tela **Inspeção**, selecione um item e use **Tirar foto** para solicitar a câmera traseira, se o navegador oferecer esse recurso. **Escolher imagem** permite usar a galeria ou um arquivo.
+- Confira a miniatura e toque em **Registrar avaliação**. Também é possível acrescentar ou remover fotos nos **Itens já avaliados**. São até duas por item, conformes ou não.
+- A página reduz a foto e a reconverte para JPEG no aparelho, sem carregar o arquivo original para um servidor. Os registros de uma versão anterior permanecem no mesmo armazenamento do navegador. Evite pessoas identificáveis, crachás e documentos reais nesta demo.
 
 Experimente também registrar outro item como **Conforme**; nesse caso não é criado um plano de ação.
 

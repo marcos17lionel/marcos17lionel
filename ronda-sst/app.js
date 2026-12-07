@@ -3,12 +3,43 @@ const ITEMS = {
   saida:'Saída de emergência', extintor:'Acesso ao extintor', sinal:'Sinalização de segurança',
   eletrico:'Quadro elétrico', bancada:'Organização da bancada', epi:'Disponibilidade de EPI'
 };
+const MAX_PHOTOS=2, MAX_PHOTO_LENGTH=145000;
+function validPhoto(src){
+  return typeof src==='string' && src.length<=MAX_PHOTO_LENGTH && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(src);
+}
+function photoList(photos=[]){
+  if(!Array.isArray(photos)||photos.length>MAX_PHOTOS||!photos.every(validPhoto)) throw Error('Anexe até duas fotos válidas por item.');
+  return [...photos];
+}
+async function optimizePhoto(file){
+  if(!file || file.size>24*1024*1024 || (file.type? !/^image\/(jpeg|jpg|png|webp|heic|heif|avif|gif|bmp|x-ms-bmp|tiff)$/i.test(file.type): !/\.(jpe?g|png|webp|heic|heif|avif|gif|bmp|tiff?)$/i.test(file.name))){
+    throw Error('Escolha uma foto comum (JPG, PNG ou formato compatível), de até 24 MB.');
+  }
+  const url=URL.createObjectURL(file);
+  try{
+    const img=new Image();
+    img.src=url;
+    try{await img.decode();}catch{throw Error('Não foi possível abrir a foto. Tente uma imagem JPG ou PNG.');}
+    if(!img.naturalWidth || !img.naturalHeight)throw Error('A imagem não pôde ser lida.');
+    const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d');
+    if(!ctx)throw Error('O navegador não conseguiu preparar a foto.');
+    for(const [edge,quality] of [[960,.8],[800,.7],[640,.62],[480,.55],[320,.5]]){
+      const scale=Math.min(1,edge/Math.max(img.naturalWidth,img.naturalHeight));
+      canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      const src=canvas.toDataURL('image/jpeg',quality);
+      if(validPhoto(src))return src;
+    }
+    throw Error('Não foi possível compactar a foto. Tente outra.');
+  }finally{URL.revokeObjectURL(url);}
+}
 const today = (d = new Date()) => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
 const validDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s;
 function makeRecord(data, now = new Date()){
   const {item,outcome}=data;
   if(!Object.hasOwn(ITEMS,item) || !['ok','risk'].includes(outcome)) throw Error('Selecione um item e um resultado.');
-  const base={item,outcome,recorded:now.toISOString(),detail:'',action:'',owner:'',due:'',resolution:'',resolved:''};
+  const base={item,outcome,recorded:now.toISOString(),detail:'',action:'',owner:'',due:'',resolution:'',resolved:'',photos:photoList(data.photos)};
   if(outcome==='ok') return base;
   const detail=String(data.detail??'').trim(),action=String(data.action??'').trim(),owner=String(data.owner??'').trim(),due=String(data.due??'');
   if(!detail || !action || !owner) throw Error('Preencha o risco, a ação corretiva e o responsável.');
@@ -32,20 +63,21 @@ function csvCell(v){
   return '"'+s.replaceAll('"','""')+'"';
 }
 function makeCsv(rows){
-  const header=['Item','Resultado','Registrado em (UTC)','Risco','Ação','Responsável','Prazo','Correção registrada','Resolvido em (UTC)'];
-  return '\uFEFF'+[header,...rows.map(r=>[ITEMS[r.item],status(r),r.recorded,r.detail,r.action,r.owner,r.due,r.resolution,r.resolved])].map(row=>row.map(csvCell).join(';')).join('\r\n');
+  const header=['Item','Resultado','Registrado em (UTC)','Risco','Ação','Responsável','Prazo','Correção registrada','Resolvido em (UTC)','Quantidade de fotos'];
+  return '\uFEFF'+[header,...rows.map(r=>[ITEMS[r.item],status(r),r.recorded,r.detail,r.action,r.owner,r.due,r.resolution,r.resolved,(r.photos??[]).length])].map(row=>row.map(csvCell).join(';')).join('\r\n');
 }
-if(typeof module!=='undefined')module.exports={makeRecord,resolve,status,totals,makeCsv,today,validDate};
+if(typeof module!=='undefined')module.exports={makeRecord,resolve,status,totals,makeCsv,today,validDate,photoList,validPhoto};
 if(typeof document!=='undefined')init();
 function init(){
   const $=id=>document.getElementById(id), KEY='ronda-sst-demo-v1';
   const inputKeys=['item','outcome','detail','action','owner','due'];
   const formatDate=iso=>iso?iso.split('-').reverse().join('/'):'—';
   const time=iso=>new Date(iso).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
-  let rows=[], storageOk=true, offlineReady=false;
+  let rows=[], storageOk=true, offlineReady=false, busy=false;
+  const drafts=new Map();
   try{
     const stored=JSON.parse(localStorage.getItem(KEY)||'[]');
-    if(Array.isArray(stored)) rows=stored.filter(r=>r&&Object.hasOwn(ITEMS,r.item)&&['ok','risk'].includes(r.outcome));
+    if(Array.isArray(stored)) rows=stored.filter(r=>r&&Object.hasOwn(ITEMS,r.item)&&['ok','risk'].includes(r.outcome)).map(r=>({...r,photos:Array.isArray(r.photos)?r.photos.filter(validPhoto).slice(0,MAX_PHOTOS):[]}));
   }catch{storageOk=false;}
   function connectivity(){
     let label=offlineReady?(navigator.onLine?'Pronto para abrir offline':'Você está offline'):navigator.onLine?'Uso offline não confirmado neste navegador':'Você está offline';
@@ -63,6 +95,79 @@ function init(){
     if(className)node.className=className;
     return node;
   }
+  function figures(photos,item,onRemove){
+    const grid=el('div','','photo-grid');
+    photos.forEach((src,index)=>{
+      const figure=el('figure',''),img=el('img',''),caption=el('figcaption','Foto '+(index+1));
+      img.src=src;img.alt='Evidência '+(index+1)+': '+ITEMS[item];
+      figure.append(img,caption);
+      if(onRemove){
+        const b=el('button','Remover foto '+(index+1),'quiet no-print');
+        b.type='button';b.disabled=busy;b.addEventListener('click',()=>onRemove(index));figure.append(b);
+      }
+      grid.append(figure);
+    });
+    return grid;
+  }
+  function setBusy(value){
+    busy=value;
+    $('register').disabled=value;
+    $('reset').disabled=value;
+    document.querySelectorAll('.photo-controls input,.photo-grid button').forEach(node=>{
+      node.disabled=value || node.dataset.locked==='yes';
+    });
+  }
+  function photoEditor(item,photos,onChange,isDraft=false){
+    const box=el('div','','photo-editor');
+    if(!item){box.append(el('p','Primeiro selecione o item da inspeção.'));return box;}
+    const controls=el('div','','photo-controls');
+    for(const fromCamera of [true,false]){
+      const label=el('label',fromCamera?'Tirar foto':'Escolher imagem');
+      const input=el('input','');
+      input.type='file';input.accept='image/*';
+      if(fromCamera)input.setAttribute('capture','environment');
+      input.setAttribute('aria-label',label.textContent+' para '+ITEMS[item]);
+      input.dataset.locked=photos.length>=MAX_PHOTOS?'yes':'no';
+      input.disabled=busy || input.dataset.locked==='yes';
+      label.append(input);controls.append(label);
+      input.addEventListener('change',async()=>{
+        const file=input.files?.[0];input.value='';
+        if(!file||busy||photos.length>=MAX_PHOTOS)return;
+        const note=$(isDraft?'record-note':'saved-photo-note');
+        setBusy(true);note.textContent='Preparando a foto…';
+        try{
+          const src=await optimizePhoto(file);
+          onChange([...photos,src],false);
+        }catch(err){note.textContent=err.message||'Não foi possível preparar a foto.';}
+        finally{setBusy(false);}
+      });
+    }
+    box.append(el('p',photos.length+' de '+MAX_PHOTOS+' fotos'),controls);
+    if(photos.length)box.append(figures(photos,item,index=>onChange(photos.filter((_,i)=>i!==index),true)));
+    return box;
+  }
+  function renderDraft(){
+    const item=$('item').value;
+    $('draft-photos').replaceChildren(photoEditor(item,drafts.get(item)??[],(photos,removed)=>{
+      drafts.set(item,photos);renderDraft();
+      $('record-note').textContent=removed?'Foto removida do rascunho.':'Foto pronta. Registre a avaliação para salvá-la.';
+    },true));
+  }
+  function renderChecklist(){
+    const target=$('checklist');target.replaceChildren();
+    if(!rows.length)target.append(el('p','Nenhum item avaliado ainda.'));
+    rows.forEach((r,index)=>{
+      const node=el('article','','card');
+      node.append(el('h4',ITEMS[r.item]),el('p',status(r)),photoEditor(r.item,r.photos??[],(photos,removed)=>{
+        const next=[...rows];next[index]={...next[index],photos};
+        save(next);render();
+        const note=$('saved-photo-note');
+        note.textContent=(removed?'Foto removida de ':'Foto anexada a ')+ITEMS[r.item]+'.'+(!storageOk?' Não foi possível manter a alteração após fechar o navegador.':'');
+        note.focus();
+      }));
+      target.append(node);
+    });
+  }
   function refreshChoices(){
     const select=$('item'), current=select.value;
     select.replaceChildren(new Option('Selecione um item',''));
@@ -79,6 +184,7 @@ function init(){
   function card(r,index,interactive){
     const node=el('article','','card'), state=status(r);
     node.append(el('span',state,'tag'+(state==='Em atraso'?' urgent':'')),el('h3',ITEMS[r.item]),el('p','Registro: '+time(r.recorded)));
+    if(r.photos?.length)node.append(el('h4','Evidências fotográficas'),figures(r.photos,r.item));
     if(r.outcome==='ok')return node;
     node.append(el('p','Risco: '+r.detail),el('p','Ação: '+r.action),el('p','Responsável: '+r.owner+' · Prazo: '+formatDate(r.due)));
     if(r.resolved){node.append(el('p','Correção: '+r.resolution),el('p','Concluída em '+time(r.resolved)));return node;}
@@ -97,7 +203,7 @@ function init(){
     node.append(form);return node;
   }
   function render(){
-    refreshChoices();
+    refreshChoices();renderDraft();renderChecklist();
     const k=totals(rows);
     $('stat-total').textContent=k.total;$('stat-open').textContent=k.open;$('stat-done').textContent=k.done;
     $('summary').textContent=k.total+' itens avaliados · '+k.open+' pendências abertas · '+k.done+' resolvidas.';
@@ -122,10 +228,11 @@ function init(){
     });
   }
   $('outcome').addEventListener('change',riskFields);
+  $('item').addEventListener('change',renderDraft);
   $('example').addEventListener('click',()=>{
     const due=new Date();due.setDate(due.getDate()+2);
     const sample={item:'saida',outcome:'risk',detail:'Caixas obstruem a saída lateral da oficina.',action:'Retirar as caixas e sinalizar a área que deve ficar livre.',owner:'Equipe de manutenção (fictícia)',due:today(due)};
-    Object.entries(sample).forEach(([k,v])=>{$(k).value=v;});riskFields();
+    Object.entries(sample).forEach(([k,v])=>{$(k).value=v;});riskFields();renderDraft();
     $('record-note').textContent='Exemplo preenchido. Confira os dados e toque em Registrar avaliação.';
   });
   $('form').addEventListener('submit',e=>{
@@ -133,9 +240,11 @@ function init(){
     try{
       const data=Object.fromEntries(inputKeys.map(k=>[k,$(k).value]));
       if(rows.some(r=>r.item===data.item))throw Error('Este item já foi avaliado.');
-      const r=makeRecord(data);
+      if(busy)return;
+      const r=makeRecord({...data,photos:drafts.get(data.item)});
+      drafts.delete(data.item);
       save([...rows,r]);$('form').reset();riskFields();render();
-      $('record-note').textContent='Avaliação registrada: '+ITEMS[r.item]+'.'+(r.outcome==='risk'?' Acompanhe a correção em Pendências.':'');
+      $('record-note').textContent='Avaliação registrada: '+ITEMS[r.item]+'.'+(r.outcome==='risk'?' Acompanhe a correção em Pendências.':'')+(!storageOk?' Não foi possível manter o registro após fechar o navegador.':'');
     }catch(err){$('record-note').textContent=err.message;}
   });
   $('csv').addEventListener('click',()=>{
@@ -145,8 +254,8 @@ function init(){
   });
   $('print').addEventListener('click',()=>{if(rows.length)window.print();});
   $('reset').addEventListener('click',()=>{
-    if(!rows.length || !window.confirm('Apagar avaliações e correções salvas neste navegador?'))return;
-    save([]);$('form').reset();riskFields();render();$('pending-note').textContent='';
+    if((!rows.length&&!drafts.size) || !window.confirm('Apagar avaliações, correções e fotos desta demo neste navegador?'))return;
+    drafts.clear();save([]);$('form').reset();riskFields();render();$('pending-note').textContent='';
     document.querySelector('[data-view="inspecao"]').click();$('record-note').textContent='Dados da demo apagados.';
   });
   window.addEventListener('online',connectivity);window.addEventListener('offline',connectivity);
