@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101d23">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Ronda SST | Inspeções de segurança</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<a href="#conteudo" class="skip">Ir ao conteúdo</a>
+<header class="bar"><div class="wrap brand"><span class="logo" aria-hidden="true">+</span><strong>Ronda<span> SST</span></strong><span class="pill">DEMO · DADOS FICTÍCIOS</span></div></header>
+<main class="wrap" id="conteudo">
+<section class="hero">
+<div class="eyebrow"><span></span> SEGURANÇA DO TRABALHO</div>
+<h1>Do risco à correção.</h1>
+<p>Inspecione o ambiente, atribua ações e acompanhe o que foi corrigido. Seus registros ficam neste navegador.</p>
+<div id="offline">Preparando uso offline…</div>
+</section>
+<div class="stats" aria-label="Resumo da inspeção">
+<div><span>Itens avaliados</span><strong id="stat-total">0</strong></div>
+<div><span>Pendências abertas</span><strong id="stat-open">0</strong></div>
+<div><span>Resolvidas</span><strong id="stat-done">0</strong></div>
+</div>
+<nav aria-label="Telas" class="steps">
+<button type="button" data-view="inspecao" aria-current="page"><span>01</span> Inspeção</button>
+<button type="button" data-view="pendencias"><span>02</span> Pendências</button>
+<button type="button" data-view="relatorio"><span>03</span> Relatório</button>
+</nav>
+<section id="inspecao" class="panel" aria-labelledby="inspection-title">
+<header><div class="eyebrow">OFICINA HORIZONTE · CENÁRIO FICTÍCIO</div><h2 id="inspection-title" tabindex="-1">Registrar inspeção</h2><p>Marque um item como conforme ou indique um risco com plano de correção.</p></header>
+<form id="form">
+<label for="item">Item</label>
+<select required id="item"></select>
+<label for="outcome">Resultado</label>
+<select id="outcome"><option value="risk">Risco encontrado</option><option value="ok">Conforme</option></select>
+<div class="risk" id="risk-fields">
+<label for="detail">Risco observado</label>
+<textarea id="detail" maxlength="180" rows="2" placeholder="Ex.: Caixas obstruem a saída lateral"></textarea>
+<label for="action">Ação corretiva</label>
+<input id="action" maxlength="140" placeholder="Ex.: Remover as caixas e manter a rota livre">
+<div class="pair"><div><label for="owner">Responsável (fictício)</label><input id="owner" maxlength="60" placeholder="Ex.: Equipe de manutenção"></div><div><label for="due">Prazo</label><input id="due" type="date"></div></div>
+</div>
+<div class="row"><button class="primary" type="submit">Registrar avaliação</button><button id="example" type="button">Preencher exemplo</button></div>
+</form>
+<p id="record-note" class="note" role="status"></p>
+</section>
+<section id="pendencias" class="panel" aria-labelledby="pending-title" hidden>
+<header><div class="eyebrow">PLANO DE CORREÇÃO</div><h2 id="pending-title" tabindex="-1">Pendências</h2><p>Veja o prazo e registre o que foi feito antes de concluir uma ação.</p></header>
+<div id="pending-list" class="stack"></div>
+<p id="pending-note" class="note" role="status"></p>
+</section>
+<section id="relatorio" class="panel" aria-labelledby="report-title" hidden>
+<header><div class="eyebrow">OFICINA HORIZONTE · CENÁRIO FICTÍCIO</div><h2 id="report-title" tabindex="-1">Relatório de inspeção</h2><p id="summary"></p></header>
+<div id="report-list" class="stack"></div>
+<div class="row no-print"><button type="button" class="primary" id="csv">Baixar CSV</button><button type="button" id="print">Imprimir / salvar em PDF</button></div>
+</section>
+<footer class="no-print"><p>Projeto de portfólio · Marcos Lionel · Não substitui documentação oficial de SST.</p><button type="button" class="quiet" id="reset">Zerar dados desta demo</button></footer>
+</main>
+</body>
+</html>
