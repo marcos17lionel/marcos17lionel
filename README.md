@@ -12,6 +12,7 @@ Como fechar o ponto de uma microempresa que trabalha sem internet? No meu projet
 
 ## Outros trabalhos
 
+- **Ronda SST** — inspeção de segurança do trabalho com checklist, acompanhamento de correções e relatório. [Abrir demo](https://marcos17lionel.github.io/marcos17lionel/ronda-sst/) · [Ver código](https://github.com/marcos17lionel/marcos17lionel/tree/main/ronda-sst)
 - [Portfólio web e mobile](https://marcos-lionel-digital.broadounce8.chatgpt.site) — seleção de trabalhos de interface, desenvolvimento e design.
 - [Semantic Vision Lab](https://github.com/marcos17lionel/semantic-vision-lab) — experimento em Python que compara duas imagens binárias. O repositório inclui o código, as entradas e o resultado para reproduzir a comparação.
 - [Linha Digital](https://github.com/marcos17lionel/Linha-digital) — galeria de dez estudos de arte para jogos, organizados em três séries.
