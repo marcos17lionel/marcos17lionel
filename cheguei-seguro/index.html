@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="dark">
+<title>Cheguei Seguro | Check-in de localização</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1421;--panel:#142337;--line:#30445c;--muted:#b4c5d7;--blue:#9cd4ff;--mint:#8bffd1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 0 0,#193550,var(--bg) 55%);color:#f3f8ff;font:1rem/1.5 system-ui,sans-serif}main{width:min(100% - 2rem,62rem);margin:2.5rem auto}
+.eyebrow{color:var(--mint);font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;font-weight:800}h1{font-size:clamp(2.2rem,7vw,4.1rem);line-height:1.08;margin:.45rem 0}h2{font-size:1.25rem;margin:.2rem 0}.intro{color:var(--muted);max-width:55ch}.grid{display:grid;gap:1rem;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);margin-top:1.5rem}
+section{background:var(--panel);border:1px solid var(--line);border-radius:1.1rem;padding:1.15rem}p{margin:.65rem 0}small,.muted{color:var(--muted)}.result{margin-top:1rem;background:#0d1a2a;border:1px solid var(--line);padding:.85rem;border-radius:.7rem;min-height:5.5rem}.result strong{display:block;color:var(--mint)}.buttons{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem}button{border:1px solid #64839f;border-radius:.6rem;background:#20374f;color:#f3f8ff;padding:.55rem .75rem;min-height:44px;font:inherit;font-weight:650;cursor:pointer}.primary{background:var(--mint);border-color:var(--mint);color:#08241b}button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}button:disabled{opacity:.65;cursor:wait}svg{width:100%;height:auto;display:block;background:#102034;border-radius:.7rem;margin-top:.8rem}footer{color:var(--muted);font-size:.9rem;margin:1rem 0}a{color:var(--blue)}@media(max-width:700px){.grid{grid-template-columns:1fr}main{margin:1.5rem auto}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="eyebrow">PORTFÓLIO · PROTÓTIPO WEB</div>
+<h1>Cheguei Seguro</h1>
+<p class="intro">Um check-in por vez. Explore como uma zona de chegada funciona ou teste a localização do seu próprio celular, sem enviá-la a ninguém.</p>
+</header>
+<div class="grid">
+<section aria-labelledby="demo-title">
+<h2 id="demo-title">01 · Simulação escolar</h2>
+<small>Mapa ilustrativo · escola fictícia · raio de 120 m</small>
+<svg viewBox="0 0 360 210" role="img" aria-label="Diagrama da zona simulada em torno da escola fictícia">
+<path d="M0 47H360M0 167H360M62 0V210M290 0V210M0 105H360M182 0V210" stroke="#2f4760" stroke-width="9" fill="none"/>
+<circle cx="182" cy="105" r="55" fill="#8bffd1" fill-opacity=".12" stroke="#8bffd1" stroke-dasharray="5 4"/>
+<rect x="170" y="93" width="24" height="24" rx="5" fill="#8bffd1"/>
+<text x="182" y="137" fill="#f3f8ff" font-size="12" text-anchor="middle">Escola fictícia</text>
+<circle id="accuracy" cx="0" cy="0" r="0" fill="#9cd4ff" fill-opacity=".25" stroke="#9cd4ff" visibility="hidden"/>
+<circle id="marker" cx="0" cy="0" r="5" fill="#d9eeff" stroke="#102034" stroke-width="2" visibility="hidden"/>
+</svg>
+<div class="buttons">
+<button data-scenario="inside">Chegada</button><button data-scenario="edge">Sinal impreciso</button><button data-scenario="outside">Fora da zona</button>
+</div>
+<div class="result" role="status" aria-atomic="true"><strong id="demo-state">Aguardando simulação</strong><span id="demo-detail">Escolha um dos cenários para fazer um check-in.</span></div>
+</section>
+<section aria-labelledby="live-title">
+<h2 id="live-title">02 · Meu celular</h2>
+<p class="muted">Só solicita a localização ao tocar no botão e com permissão do navegador. Mostra o horário e a margem de erro. Não usa a zona fictícia para avaliar sua posição real.</p>
+<div class="buttons">
+<button class="primary" id="locate">Testar minha localização</button><button id="clear">Limpar tela</button>
+</div>
+<div class="result" role="status" aria-atomic="true"><strong id="live-state">Nenhuma leitura feita</strong><span id="live-detail">Sem coleta em segundo plano, sem histórico e sem envio das coordenadas.</span></div>
+<p><small>Teste em HTTPS ou em localhost. Recarregar a página limpa a demonstração. O botão Limpar tela não altera a permissão do navegador.</small></p>
+</section>
+</div>
+<footer>Protótipo educativo. Um check-in confirma uma leitura do aparelho, não a presença ou a segurança de uma pessoa. Não localiza celulares perdidos remotamente, nem envia alertas.</footer>
+</main>
+<script>
+'use strict';
+function classify(distance, accuracy, radius) {
+  if (![distance, accuracy, radius].every(x => Number.isFinite(x) && x >= 0) || radius === 0) return 'unknown';
+  if (distance + accuracy <= radius) return 'inside';
+  if (distance - accuracy > radius) return 'outside';
+  return 'unknown';
+}
+const $ = id => document.getElementById(id);
+const scenarios = {
+  inside: {x: 54, margin: 18},
+  edge: {x: 106, margin: 32},
+  outside: {x: 219, margin: 26}
+};
+const labels = {inside:'Dentro da zona · simulação', outside:'Fora da zona · simulação', unknown:'Inconclusivo · simulação'};
+document.querySelectorAll('button[data-scenario]').forEach(button => button.addEventListener('click', () => {
+  const {x, margin} = scenarios[button.dataset.scenario];
+  const radius = 120, scale = 55/radius;
+  $('demo-state').textContent = labels[classify(x, margin, radius)];
+  $('demo-detail').textContent = 'Distância simulada: ' + x + ' m · precisão estimada: ±' + margin + ' m';
+  for (const id of ['accuracy', 'marker']) {
+    $(id).setAttribute('cx', 182 + x*scale);
+    $(id).setAttribute('cy', 105);
+    $(id).setAttribute('visibility', 'visible');
+  }
+  $('accuracy').setAttribute('r', margin*scale);
+}));
+let requestId = 0;
+const noReading = () => {
+  $('live-state').textContent = 'Nenhuma leitura feita';
+  $('live-detail').textContent = 'Sem coleta em segundo plano, sem histórico e sem envio das coordenadas.';
+};
+$('clear').addEventListener('click', () => {
+  requestId++;
+  $('locate').disabled = false;
+  noReading();
+});
+$('locate').addEventListener('click', () => {
+  const result = (state, detail) => {
+    $('locate').disabled = false;
+    $('live-state').textContent = state;
+    $('live-detail').textContent = detail;
+  };
+  if (!window.isSecureContext || !navigator.geolocation) {
+    result('Localização indisponível', 'Abra em um navegador compatível, por HTTPS ou localhost. A simulação continua disponível.');
+    return;
+  }
+  const attempt = ++requestId;
+  $('locate').disabled = true;
+  $('live-state').textContent = 'Solicitando localização';
+  $('live-detail').textContent = 'Se o navegador perguntar, você pode permitir ou recusar.';
+  try {
+    navigator.geolocation.getCurrentPosition(position => {
+      if (attempt !== requestId) return;
+      const time = new Date(position.timestamp).toLocaleTimeString('pt-BR');
+      const a = position.coords.accuracy;
+      result('Leitura local concluída', 'Horário: ' + time + ' · precisão estimada: ' + (Number.isFinite(a) && a >= 0 ? '±' + Math.ceil(a) + ' m' : 'indisponível') + '.');
+    }, error => {
+      if (attempt !== requestId) return;
+      const hints = {
+        1: 'Se quiser tentar de novo, confira a permissão de localização nas configurações do site e do aparelho.',
+        2: 'Confira se a localização está ativada ou tente em um local aberto.',
+        3: 'A localização não retornou a tempo. Tente novamente.'
+      };
+      result('Não foi possível obter uma leitura', hints[error.code] || 'A simulação continua disponível.');
+    }, {enableHighAccuracy: true, timeout: 10000, maximumAge: 0});
+  } catch {
+    result('Localização indisponível', 'O navegador não iniciou a leitura. A simulação continua disponível.');
+  }
+});
+</script>
+</body>
+</html>
