@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Do pendrive ao Excel · Marcos Lionel</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:clamp(1.2rem,5vw,4rem);max-width:57rem;background:#100d19;color:#f4efe9;font:1.05rem/1.55 system-ui,sans-serif}a{color:#fac487}h1{font-size:clamp(2.5rem,8vw,4.6rem);line-height:1.05;margin:.5em 0}h2{line-height:1.2}main>section{margin:2rem 0;padding:1.4rem;border:1px solid #645569;border-radius:1rem}button,input{font:inherit;padding:.5rem}button{background:#fac487;color:#211425;border:0;border-radius:.4rem;cursor:pointer}button:disabled{opacity:.55}label{display:block;margin:.8rem 0}output{color:#ffdaa5}small{display:block}li{margin:.5em 0}
+</style>
+<main><a href="https://marcos-lionel-digital.broadounce8.chatgpt.site/#projetos">Voltar ao portfólio</a><p>Marcos Lionel · Projeto acadêmico de ADS · Protótipo interativo</p>
+<h1>Do pendrive ao Excel</h1><p>Uma microempresa precisa conferir as marcações do relógio de ponto em um computador sem internet. O fluxo proposto começa com um arquivo no pendrive e termina com uma planilha que a pessoa responsável pode conferir.</p>
+<h2>A decisão de interface</h2><p>Uma saída ausente deixa a duração da jornada em aberto. A interface destaca o registro pendente, mantém as marcações completas visíveis e libera a exportação quando todas as saídas forem conferidas.</p>
+<section><h2>Experimente um fechamento</h2><p>Carregue o lote fictício de 3 de agosto. Ele simula a importação e usa turnos simples, sem intervalos. Os horários ficam apenas nesta página.</p><button id="load">Carregar amostra do pendrive</button>
+<div id="review" hidden><h3>Conferir marcações</h3><p>Ana · 08:00–12:00 · 4h00</p><p>Caio · Entrada às 09:00 · Saída pendente no arquivo</p>
+<label>Saída conferida de Caio <input id="end" type="time" min="09:01" required></label><small>Para testar, informe 13:30. O turno de Caio deve somar 4h30.</small>
+<p><output id="status" aria-live="polite"></output></p><button id="download" disabled>Exportar CSV para Excel</button></div></section>
+<p>O protótipo demonstra a conferência de um único lote. A leitura do formato original do relógio, o cálculo de horas extras e a geração de XLSX fazem parte do escopo do sistema.</p>
+<footer><p><a href="https://github.com/marcos17lionel/marcos17lionel/tree/main/ponto-offline">Ver código no GitHub</a> · <a href="https://marcos-lionel-digital.broadounce8.chatgpt.site/ponto-offline.zip" download>Baixar código e teste (.zip)</a></p>
+<p><a href="https://www.instagram.com/marcoslyoneo/">Fale comigo sobre estágios pelo Instagram</a></p></footer>
+<script src="codigo-ponto/ponto.js"></script></main></html>

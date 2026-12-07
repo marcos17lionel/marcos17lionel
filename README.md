@@ -8,8 +8,12 @@ Como fechar o ponto de uma microempresa que trabalha sem internet? No meu projet
 
 [Experimente o protótipo com dados fictícios](https://marcos-lionel-digital.broadounce8.chatgpt.site/ponto.html). Carregue a amostra, informe uma saída e exporte o CSV para Excel.
 
+[Ver código, instruções e teste no GitHub](https://github.com/marcos17lionel/marcos17lionel/tree/main/ponto-offline)
+
 ## Outros trabalhos
 
 - [Portfólio web e mobile](https://marcos-lionel-digital.broadounce8.chatgpt.site) — seleção de trabalhos de interface, desenvolvimento e design.
 - [Semantic Vision Lab](https://github.com/marcos17lionel/semantic-vision-lab) — experimento em Python que compara duas imagens binárias. O repositório inclui o código, as entradas e o resultado para reproduzir a comparação.
 - [Linha Digital](https://github.com/marcos17lionel/Linha-digital) — galeria de dez estudos de arte para jogos, organizados em três séries.
+
+[Fale comigo sobre estágios pelo Instagram](https://www.instagram.com/marcoslyoneo/)
