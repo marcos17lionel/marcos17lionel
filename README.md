@@ -12,6 +12,7 @@ Como fechar o ponto de uma microempresa que trabalha sem internet? No meu projet
 
 ## Outros trabalhos
 
+- **Cheguei Seguro** — protótipo web de confirmação de chegada com dados fictícios. Se a localização não for precisa o suficiente, a interface avisa que não dá para confirmar. [Ver projeto](./cheguei-seguro/)
 - **Ronda SST** — inspeção de segurança do trabalho com checklist, acompanhamento de correções e relatório. [Abrir demo](https://marcos17lionel.github.io/marcos17lionel/ronda-sst/) · [Ver código](https://github.com/marcos17lionel/marcos17lionel/tree/main/ronda-sst)
 - [Portfólio web e mobile](https://marcos-lionel-digital.broadounce8.chatgpt.site) — seleção de trabalhos de interface, desenvolvimento e design.
 - [Semantic Vision Lab](https://github.com/marcos17lionel/semantic-vision-lab) — experimento em Python que compara duas imagens binárias. O repositório inclui o código, as entradas e o resultado para reproduzir a comparação.
